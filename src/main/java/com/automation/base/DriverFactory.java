@@ -26,10 +26,13 @@ public final class DriverFactory {
                 if (headless) firefoxOptions.addArguments("-headless");
                 return new FirefoxDriver(firefoxOptions);
             case "edge":
-                WebDriverManager.edgedriver().setup();
+                String edgeDriver = System.getenv("EDGEDRIVER");
+                if (edgeDriver != null && !edgeDriver.isBlank()) {
+                    System.setProperty("webdriver.edge.driver", edgeDriver);
+                }
                 EdgeOptions edgeOptions = new EdgeOptions();
                 if (headless) edgeOptions.addArguments("--headless=new");
-                edgeOptions.addArguments("--window-size=1920,1080");
+                edgeOptions.addArguments("--window-size=1920,1080", "--disable-notifications");
                 return new EdgeDriver(edgeOptions);
             case "safari":
                 return new SafariDriver(new SafariOptions());

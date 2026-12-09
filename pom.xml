@@ -10,7 +10,7 @@
   <properties>
     <maven.compiler.release>25</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <selenium.version>4.27.0</selenium.version>
+    <selenium.version>4.54.0</selenium.version>
     <testng.version>7.10.2</testng.version>
     <allure.version>3.2.0</allure.version>
   </properties>

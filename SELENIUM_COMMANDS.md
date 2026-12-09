@@ -78,3 +78,11 @@ mvn allure:serve
 Allure raw results are stored in `target/allure-results/`.
 
 The report groups cross-site checks by site and browser, shows named navigation/content checks, and includes run metadata plus categorized failures.
+
+## Edge Driver
+
+Selenium Manager resolves a driver matching the installed Edge version. If the agent has no internet access, install a matching EdgeDriver and point to it explicitly:
+
+```sh
+EDGEDRIVER="/path/to/msedgedriver" BROWSERS=edge ./run-tests.sh
+```

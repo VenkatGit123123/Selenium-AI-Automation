@@ -1,6 +1,6 @@
 # Selenium Java Test Automation Framework
 
-A Maven-based Selenium 4 framework using TestNG, Page Object Model, WebDriverManager, Log4j2, Docker, and Jenkins.
+A Maven-based Selenium 4.54 framework using TestNG, Page Object Model, WebDriverManager, Log4j2, Docker, and Jenkins.
 
 Java 25 LTS is required to build and run the test suite. Maven 3.9 or newer is recommended.
 
@@ -32,7 +32,7 @@ TEST_ENV=prod BROWSERS=chrome ./run-tests.sh
 
 Use a read-only or test account in production. The current suite performs login and page-load checks; do not put production credentials in source files or command history. Jenkins exposes `TEST_ENV` as a build parameter and should receive the matching URL and credentials through its Credentials/Environment configuration.
 
-To run one browser directly, use `mvn clean test -Dbrowser=chrome` (replace `chrome` with `firefox`, `edge`, or `safari`). Install the selected browser locally; WebDriverManager resolves Chrome, Firefox, and Edge drivers. Safari uses macOS's built-in `safaridriver`; enable **Allow Remote Automation** in Safari > Settings > Advanced > Show features for web developers, then select Safari's Develop menu > Allow Remote Automation. Safari runs with a visible browser window; it does not support this project's headless option.
+To run one browser directly, use `mvn clean test -Dbrowser=chrome` (replace `chrome` with `firefox`, `edge`, or `safari`). WebDriverManager resolves Chrome/Firefox drivers; Selenium Manager resolves EdgeDriver and matches it to the installed Edge version. To use a preinstalled Edge driver, set `EDGEDRIVER` to its executable path. Safari uses macOS's built-in `safaridriver`; enable **Allow Remote Automation** in Safari > Settings > Advanced > Show features for web developers, then select Safari's Develop menu > Allow Remote Automation. Safari runs with a visible browser window; it does not support this project's headless option.
 
 TestNG reports are generated in `target/surefire-reports/` and logs in `logs/`.
 
