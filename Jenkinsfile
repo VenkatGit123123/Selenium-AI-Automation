@@ -5,6 +5,10 @@ pipeline {
     choice(name: 'BROWSER', choices: ['chrome', 'firefox', 'edge', 'safari'], description: 'Browser installed on this Jenkins agent')
   }
 
+  environment {
+    SELECTED_BROWSER = "${params.BROWSER ?: 'chrome'}"
+  }
+
   options {
     timestamps()
     disableConcurrentBuilds()
@@ -25,7 +29,7 @@ pipeline {
           export PATH="$JAVA_HOME/bin:$HOME/.maven/maven-3.9.15/bin:$PATH"
           java -version
           mvn -version
-          mvn -B -ntp clean test "-Dbrowser=${BROWSER}"
+          mvn -B -ntp clean test "-Dbrowser=$SELECTED_BROWSER"
         '''
       }
     }
