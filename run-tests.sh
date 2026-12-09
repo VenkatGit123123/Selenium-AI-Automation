@@ -43,20 +43,6 @@ for browser in $BROWSER_LIST; do
       ;;
   esac
 
-if [ "$TEST_ENV" != local ]; then
-  case "$TEST_ENV" in
-    dev) PROFILE_PREFIX=DEV; PROFILE_BASE_URL="${DEV_BASE_URL:-}"; PROFILE_USERNAME="${DEV_USERNAME:-}"; PROFILE_PASSWORD="${DEV_PASSWORD:-}" ;;
-    qa) PROFILE_PREFIX=QA; PROFILE_BASE_URL="${QA_BASE_URL:-}"; PROFILE_USERNAME="${QA_USERNAME:-}"; PROFILE_PASSWORD="${QA_PASSWORD:-}" ;;
-    uat) PROFILE_PREFIX=UAT; PROFILE_BASE_URL="${UAT_BASE_URL:-}"; PROFILE_USERNAME="${UAT_USERNAME:-}"; PROFILE_PASSWORD="${UAT_PASSWORD:-}" ;;
-    prod) PROFILE_PREFIX=PROD; PROFILE_BASE_URL="${PROD_BASE_URL:-}"; PROFILE_USERNAME="${PROD_USERNAME:-}"; PROFILE_PASSWORD="${PROD_PASSWORD:-}" ;;
-  esac
-  if [ -z "$PROFILE_BASE_URL" ] || [ -z "$PROFILE_USERNAME" ] || [ -z "$PROFILE_PASSWORD" ]; then
-    printf 'Set %s_BASE_URL, %s_USERNAME, and %s_PASSWORD before running the %s profile.\n' \
-      "$PROFILE_PREFIX" "$PROFILE_PREFIX" "$PROFILE_PREFIX" "$TEST_ENV" >&2
-    exit 2
-  fi
-fi
-
   printf '\nRunning Selenium suite on %s\n' "$browser"
   if [ "$FIRST_BROWSER" = true ]; then
     mvn clean test "-Dbrowser=$browser" "-Dtest.environment=$TEST_ENV"

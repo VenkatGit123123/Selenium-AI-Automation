@@ -22,7 +22,7 @@ BROWSERS=safari ./run-tests.sh
 
 ## Target environments
 
-Choose `dev`, `qa`, `uat`, or `prod` with `TEST_ENV`. Environment URLs and credentials are intentionally not committed: provide `<ENV>_BASE_URL`, `<ENV>_USERNAME`, and `<ENV>_PASSWORD` in the shell or Jenkins credentials. For example, QA expects `QA_BASE_URL`, `QA_USERNAME`, and `QA_PASSWORD`. The existing local profile remains the default and uses the demo config in `config.properties`.
+Choose `local`, `dev`, `qa`, `uat`, or `prod` with `TEST_ENV`. For now, every profile uses the same public Sauce Demo practice URL and account from `config.properties`; the selected name is used for reporting and pipeline organization only. These are not connections to separate company environments. Replace the profile values with approved deployment URLs and credentials before using them against real Dev/QA/UAT/Prod systems.
 
 ```bash
 TEST_ENV=qa ./run-tests.sh
@@ -30,7 +30,7 @@ TEST_ENV=uat BROWSERS=chrome ./run-tests.sh
 TEST_ENV=prod BROWSERS=chrome ./run-tests.sh
 ```
 
-Use a read-only or test account in production. The current suite performs login and page-load checks; do not put production credentials in source files or command history. Jenkins exposes `TEST_ENV` as a build parameter and should receive the matching URL and credentials through its Credentials/Environment configuration.
+The current suite performs login and page-load checks against Sauce Demo. Do not select `prod` expecting a real production target until its profile is changed to the approved production URL and safe test account. Jenkins exposes `TEST_ENV` as a build parameter; all current choices use the shared demo target.
 
 To run one browser directly, use `mvn clean test -Dbrowser=chrome` (replace `chrome` with `firefox`, `edge`, or `safari`). WebDriverManager resolves Chrome/Firefox drivers; Selenium Manager resolves EdgeDriver and matches it to the installed Edge version. To use a preinstalled Edge driver, set `EDGEDRIVER` to its executable path. Safari uses macOS's built-in `safaridriver`; enable **Allow Remote Automation** in Safari > Settings > Advanced > Show features for web developers, then select Safari's Develop menu > Allow Remote Automation. Safari runs with a visible browser window; it does not support this project's headless option.
 
@@ -53,7 +53,7 @@ The enhanced Allure report is at `target/site/allure-maven-plugin/index.html`; i
 
 ## Jenkins
 
-Create a Pipeline job using **Pipeline script from SCM**, select Git, enter this GitHub repository URL, choose branch `main`, and set the script path to `Jenkinsfile`. Add GitHub credentials in Jenkins if the repository is private. For builds on each push, configure the GitHub webhook to point to `https://<your-jenkins-host>/github-webhook/` and enable the GitHub hook trigger on the Jenkins job. The Jenkins `TEST_ENV` parameter defaults to `local`, so a basic build does not require deployment credentials. Select `dev`, `qa`, `uat`, or `prod` only after configuring the matching URL and credentials in the Jenkins agent environment.
+Create a Pipeline job using **Pipeline script from SCM**, select Git, enter this GitHub repository URL, choose branch `main`, and set the script path to `Jenkinsfile`. Add GitHub credentials in Jenkins if the repository is private. For builds on each push, configure the GitHub webhook to point to `https://<your-jenkins-host>/github-webhook/` and enable the GitHub hook trigger on the Jenkins job. The Jenkins `TEST_ENV` parameter defaults to `local`; currently all environment choices point to the same Sauce Demo practice site. Configure real environment-specific profiles before treating Dev/QA/UAT/Prod selections as separate deployments.
 
 The Jenkins agent needs Java 25, Maven 3.9 or newer, and the browser selected by the `BROWSER` build parameter installed. On this macOS agent, the `Jenkinsfile` resolves Java 25 with `/usr/libexec/java_home` and expects Maven at `$HOME/.maven/maven-3.9.15`; update the Maven path there if your Jenkins agent installs it elsewhere. The parameter defaults to Chrome; Safari requires a macOS agent with Safari Remote Automation enabled. The cross-site tests visit public practice websites, so the agent needs outbound internet access. Jenkins publishes Surefire JUnit results and archives Allure JSON and generated HTML report artifacts. Builds stop after 30 minutes.
 

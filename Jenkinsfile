@@ -32,18 +32,9 @@ pipeline {
           mvn -B -ntp clean
           case "$SELECTED_ENV" in
             local) ;;
-            dev) PROFILE_PREFIX=DEV; PROFILE_BASE_URL="${DEV_BASE_URL:-}"; PROFILE_USERNAME="${DEV_USERNAME:-}"; PROFILE_PASSWORD="${DEV_PASSWORD:-}" ;;
-            qa) PROFILE_PREFIX=QA; PROFILE_BASE_URL="${QA_BASE_URL:-}"; PROFILE_USERNAME="${QA_USERNAME:-}"; PROFILE_PASSWORD="${QA_PASSWORD:-}" ;;
-            uat) PROFILE_PREFIX=UAT; PROFILE_BASE_URL="${UAT_BASE_URL:-}"; PROFILE_USERNAME="${UAT_USERNAME:-}"; PROFILE_PASSWORD="${UAT_PASSWORD:-}" ;;
-            prod) PROFILE_PREFIX=PROD; PROFILE_BASE_URL="${PROD_BASE_URL:-}"; PROFILE_USERNAME="${PROD_USERNAME:-}"; PROFILE_PASSWORD="${PROD_PASSWORD:-}" ;;
+            dev|qa|uat|prod) ;;
             *) echo "Unsupported TEST_ENV: $SELECTED_ENV" >&2; exit 2 ;;
           esac
-          if [ "$SELECTED_ENV" != local ]; then
-            if [ -z "$PROFILE_BASE_URL" ] || [ -z "$PROFILE_USERNAME" ] || [ -z "$PROFILE_PASSWORD" ]; then
-              echo "Configure ${PROFILE_PREFIX}_BASE_URL, ${PROFILE_PREFIX}_USERNAME, and ${PROFILE_PREFIX}_PASSWORD in Jenkins credentials/environment." >&2
-              exit 2
-            fi
-          fi
           java -version
           mvn -version
           mvn -B -ntp test "-Dbrowser=$SELECTED_BROWSER" "-Dtest.environment=$SELECTED_ENV"

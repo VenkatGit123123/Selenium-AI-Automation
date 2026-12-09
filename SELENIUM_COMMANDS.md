@@ -24,16 +24,16 @@ BROWSERS=chrome,firefox ./run-tests.sh
 
 ## Select Target Environment
 
-`local` is the default profile. For deployed environments, provide URLs and credentials through environment variables; never commit secrets:
+`local` is the default profile. The `dev`, `qa`, `uat`, and `prod` profiles currently use the same public Sauce Demo practice URL and account; selecting one changes the run label, not the target host:
 
 ```sh
-export QA_BASE_URL="https://qa.example.test"
-export QA_USERNAME="your-qa-user"
-export QA_PASSWORD="your-qa-password"
-TEST_ENV=qa BROWSERS=chrome ./run-tests.sh
+TEST_ENV=dev ./run-tests.sh
+TEST_ENV=qa ./run-tests.sh
+TEST_ENV=uat ./run-tests.sh
+TEST_ENV=prod ./run-tests.sh
 ```
 
-Use the matching prefixes `DEV_`, `QA_`, `UAT_`, or `PROD_` for `BASE_URL`, `USERNAME`, and `PASSWORD`. Production runs default to Chrome in the example and should use an account and tests approved for production.
+Before pointing a profile to a real deployment, replace its URL and account with approved environment-specific values. Do not use the current `prod` profile as a real production test; it still points to Sauce Demo.
 
 Safari requires macOS Safari's **Allow Remote Automation** setting and opens a visible browser window. The current environment's latest Safari run had a session-start timeout, so Safari may need that setting checked before it runs reliably. Edge requires network access to let WebDriverManager retrieve EdgeDriver unless a driver is already configured.
 
