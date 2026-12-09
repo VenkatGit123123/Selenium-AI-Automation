@@ -1,0 +1,66 @@
+{
+  "name": "Selenium Cross-Browser Test Report",
+  "resultsDir": "./target/allure-results",
+  "variables": {
+    "Framework": "Selenium 4 + TestNG",
+    "Java runtime": "Java 25 LTS",
+    "Test scope": "Sauce Demo login + 100 cross-site smoke checks"
+  },
+  "dynamicEnvironments": {
+    "label": "browser",
+    "name": "Browser"
+  },
+  "defaultLabels": {
+    "layer": "UI",
+    "owner": "Selenium Automation"
+  },
+  "categories": {
+    "rules": [
+      {
+        "name": "Browser or WebDriver startup",
+        "id": "browser-startup",
+        "matchers": {
+          "statuses": ["broken", "failed"],
+          "message": "SessionNotCreatedException|Could not start a new session|SafariDriver|WebDriverManagerException|Driver server process died"
+        },
+        "groupBy": [{ "label": "browser" }, "status"],
+        "expand": true
+      },
+      {
+        "name": "External site or network issue",
+        "id": "external-network",
+        "matchers": {
+          "statuses": ["broken", "failed"],
+          "message": "UnknownHostException|ConnectException|Read timed out|ERR_NAME_NOT_RESOLVED|HTTP 5[0-9][0-9]"
+        },
+        "groupBy": [{ "label": "browser" }, { "label": "suite" }, "status"]
+      },
+      {
+        "name": "Page content assertion",
+        "id": "page-assertion",
+        "matchers": {
+          "statuses": ["failed"],
+          "trace": "AssertionError"
+        },
+        "groupBy": [{ "label": "browser" }, { "label": "suite" }, { "label": "subSuite" }]
+      }
+    ]
+  },
+  "plugins": {
+    "awesome": {
+      "options": {
+        "reportName": "Selenium Cross-Browser Results",
+        "groupBy": ["parentSuite", "suite", "subSuite"],
+        "sections": ["charts", "timeline"],
+        "defaultSection": "charts",
+        "stepTreeExpansion": "expand_failed_only",
+        "defaultSortBy": "status,desc"
+      }
+    },
+    "dashboard": {
+      "options": {
+        "reportName": "Selenium Run Dashboard"
+      }
+    }
+  }
+}
