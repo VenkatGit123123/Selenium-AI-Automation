@@ -92,6 +92,7 @@ public class CrossSiteSmokeTest {
     public void practicePageShouldRender(String site, String pagePath, String url, String expectedHost) {
         String pageName = site + " " + pagePath;
         Allure.label("browser", ConfigReader.getBrowser());
+        Allure.label("testEnvironment", ConfigReader.getEnvironment());
         Allure.label("parentSuite", "Cross-site browser checks");
         Allure.label("suite", site);
         Allure.label("subSuite", pagePath);

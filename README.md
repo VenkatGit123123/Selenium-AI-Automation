@@ -20,6 +20,18 @@ BROWSERS=edge ./run-tests.sh
 BROWSERS=safari ./run-tests.sh
 ```
 
+## Target environments
+
+Choose `dev`, `qa`, `uat`, or `prod` with `TEST_ENV`. Environment URLs and credentials are intentionally not committed: provide `<ENV>_BASE_URL`, `<ENV>_USERNAME`, and `<ENV>_PASSWORD` in the shell or Jenkins credentials. For example, QA expects `QA_BASE_URL`, `QA_USERNAME`, and `QA_PASSWORD`. The existing local profile remains the default and uses the demo config in `config.properties`.
+
+```bash
+TEST_ENV=qa ./run-tests.sh
+TEST_ENV=uat BROWSERS=chrome ./run-tests.sh
+TEST_ENV=prod BROWSERS=chrome ./run-tests.sh
+```
+
+Use a read-only or test account in production. The current suite performs login and page-load checks; do not put production credentials in source files or command history. Jenkins exposes `TEST_ENV` as a build parameter and should receive the matching URL and credentials through its Credentials/Environment configuration.
+
 To run one browser directly, use `mvn clean test -Dbrowser=chrome` (replace `chrome` with `firefox`, `edge`, or `safari`). Install the selected browser locally; WebDriverManager resolves Chrome, Firefox, and Edge drivers. Safari uses macOS's built-in `safaridriver`; enable **Allow Remote Automation** in Safari > Settings > Advanced > Show features for web developers, then select Safari's Develop menu > Allow Remote Automation. Safari runs with a visible browser window; it does not support this project's headless option.
 
 TestNG reports are generated in `target/surefire-reports/` and logs in `logs/`.

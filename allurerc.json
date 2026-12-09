@@ -7,8 +7,8 @@
     "Test scope": "Sauce Demo login + 100 cross-site smoke checks"
   },
   "dynamicEnvironments": {
-    "label": "browser",
-    "name": "Browser"
+    "label": "testEnvironment",
+    "name": "Test Environment"
   },
   "defaultLabels": {
     "layer": "UI",

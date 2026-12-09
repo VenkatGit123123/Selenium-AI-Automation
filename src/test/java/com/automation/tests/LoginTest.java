@@ -24,6 +24,7 @@ public class LoginTest extends BaseTest {
     @Test(description = "Verify valid credentials open the inventory page")
     public void validLoginShouldShowInventory() {
         Allure.label("browser", ConfigReader.getBrowser());
+        Allure.label("testEnvironment", ConfigReader.getEnvironment());
         Allure.label("parentSuite", "Sauce Demo");
         Allure.label("suite", "Authentication");
         LoginPage loginPage = new LoginPage(driver);
@@ -45,6 +46,7 @@ public class LoginTest extends BaseTest {
     @Test(description = "Verify invalid credentials show an error")
     public void invalidLoginShouldShowError() {
         Allure.label("browser", ConfigReader.getBrowser());
+        Allure.label("testEnvironment", ConfigReader.getEnvironment());
         Allure.label("parentSuite", "Sauce Demo");
         Allure.label("suite", "Authentication");
         LoginPage loginPage = new LoginPage(driver);
