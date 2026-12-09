@@ -39,6 +39,12 @@ mvn allure:serve
 
 The enhanced Allure report is at `target/site/allure-maven-plugin/index.html`; it opens the report overview with charts and timeline. A dedicated charts dashboard is at `target/site/allure-maven-plugin/dashboard/index.html`. Results are grouped by browser and site, include named test steps, show Java/framework metadata, and categorize common browser, network, and assertion failures. Raw results are written to `target/allure-results/`.
 
+## Jenkins
+
+Create a Pipeline job using **Pipeline script from SCM**, select Git, enter this GitHub repository URL, choose branch `main`, and set the script path to `Jenkinsfile`. Add GitHub credentials in Jenkins if the repository is private. For builds on each push, configure the GitHub webhook to point to `https://<your-jenkins-host>/github-webhook/` and enable the GitHub hook trigger on the Jenkins job.
+
+The Jenkins agent needs Java 25, Maven 3.9 or newer, and the browser selected by the `BROWSER` build parameter installed. On this macOS agent, the `Jenkinsfile` resolves Java 25 with `/usr/libexec/java_home` and expects Maven at `$HOME/.maven/maven-3.9.15`; update the Maven path there if your Jenkins agent installs it elsewhere. The parameter defaults to Chrome; Safari requires a macOS agent with Safari Remote Automation enabled. The cross-site tests visit public practice websites, so the agent needs outbound internet access. Jenkins publishes Surefire JUnit results and archives Allure JSON and generated HTML report artifacts. Builds stop after 30 minutes.
+
 ## Structure
 
 - `src/main/java/com/automation/base` - WebDriver and test lifecycle
