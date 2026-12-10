@@ -113,24 +113,25 @@ pipeline {
     post {
 
         always {
+    script {
+        if (
+            fileExists(
+                "reports/build-${BUILD_NUMBER}/target/allure-results"
+            )
+        ) {
+            sh '''
+                docker run --rm \
+                    -v "$REPORT_DIR/target:/reports" \
+                    -w /reports \
+                    node:24-bookworm-slim \
+                    npx --yes allure@3.33.0 generate \
+                    allure-results --output allure-report --clean
 
-            script {
-                if (
-                    fileExists(
-                        "reports/build-${BUILD_NUMBER}/target/allure-results"
-                    )
-                ) {
-                    sh '''
-    docker run --rm \
-        -v "$REPORT_DIR/target:/reports" \
-        -w /reports \
-        node:24-bookworm-slim \
-        npx --yes allure@3.33.0 generate \
-        allure-results --output allure-report
-'''
-                }
-            }
+                test -f "$REPORT_DIR/target/allure-report/index.html"
+            '''
         }
+    }
+}
 
         cleanup {
 
