@@ -121,12 +121,13 @@ pipeline {
                     )
                 ) {
                     sh '''
-                        docker run --rm \
-                            -v "$REPORT_DIR/target:/app/target" \
-                            "$DOCKER_IMAGE:$BUILD_NUMBER" \
-                            mvn -B -ntp allure:report \
-                            "-Dtest.environment=$SELECTED_ENV"
-                    '''
+    docker run --rm \
+        -v "$REPORT_DIR/target:/reports" \
+        -w /reports \
+        node:24-bookworm-slim \
+        npx --yes allure@3.33.0 generate \
+        allure-results --output allure-report
+'''
                 }
             }
         }
@@ -161,3 +162,4 @@ pipeline {
         }
     }
 }
+  
