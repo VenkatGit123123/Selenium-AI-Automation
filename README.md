@@ -73,7 +73,7 @@ The Jenkins agent needs Java 25, Maven 3.9 or newer, and the browser selected by
 
 ## GitHub Actions
 
-The Selenium workflow runs on pushes and pull requests that change the workflow, Docker image, Maven project, runner, or test sources. You can also start it manually from the **Actions** tab and select Chrome or Firefox plus an environment profile. It runs the selected browser suite in Docker and uploads Surefire results, logs, and the Allure HTML report as a seven-day artifact. Push and pull request runs default to Chrome.
+The Selenium workflow runs on pushes and pull requests that change the workflow, Maven project, or test sources. You can also start it manually from the **Actions** tab and select Ubuntu, Windows, or macOS, plus Chrome or Firefox and an environment profile. It runs directly on the selected GitHub-hosted runner and uploads Surefire results, logs, and the Allure HTML report as a seven-day artifact. Push and pull request runs default to Ubuntu and Chrome.
 
 ## Structure
 
