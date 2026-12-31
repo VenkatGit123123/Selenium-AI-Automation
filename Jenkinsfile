@@ -1,12 +1,19 @@
-
 pipeline {
-    agent any
+    agent {
+        label "${params.OS ?: 'linux'}"
+    }
 
     parameters {
         choice(
+            name: 'OS',
+            choices: ['linux', 'windows', 'macos'],
+            description: 'Jenkins agent label / operating system'
+        )
+
+        choice(
             name: 'BROWSER',
             choices: ['chrome', 'firefox'],
-            description: 'Browser supported by the Docker image'
+            description: 'Browser installed on the selected Jenkins agent'
         )
 
         choice(
@@ -22,168 +29,92 @@ pipeline {
         )
     }
 
-    environment {
-        DOCKER_IMAGE = 'selenium-test-automation'
-        DOCKER_CONTAINER = "selenium-test-automation-${BUILD_NUMBER}"
-        REPORT_DIR = "${WORKSPACE}/reports/build-${BUILD_NUMBER}"
-
-        SELECTED_BROWSER = "${params.BROWSER ?: 'chrome'}"
-        SELECTED_ENV = "${params.TEST_ENV ?: 'local'}"
-        SELECTED_SUITE = "${params.TEST_SUITE ?: 'all'}"
-
-        PATH = "/usr/local/bin:/opt/homebrew/bin:${env.PATH}"
-    }
-
     options {
         timestamps()
         disableConcurrentBuilds()
-        skipDefaultCheckout(true)
         timeout(time: 30, unit: 'MINUTES')
     }
 
     stages {
-
         stage('Checkout') {
             steps {
                 checkout scm
             }
         }
 
-        stage('Verify Docker') {
+        stage('Verify native agent') {
             steps {
-                sh '''
-                    docker --version
-                    docker info
-                '''
+                script {
+                    if (params.OS == 'windows') {
+                        bat 'java -version && mvn --version && node --version && npm --version'
+                    } else {
+                        sh 'java -version && mvn --version && node --version && npm --version'
+                    }
+                }
             }
         }
 
-        stage('Validate Parameters') {
+        stage('Validate parameters') {
             steps {
-                sh '''
-                    set -eu
-
-                    case "$SELECTED_ENV" in
-                        local|dev|qa|uat|prod) ;;
-                        *)
-                            echo "Unsupported TEST_ENV: $SELECTED_ENV"
-                            exit 2
-                            ;;
-                    esac
-
-                    case "$SELECTED_BROWSER" in
-                        chrome|firefox) ;;
-                        *)
-                            echo "Unsupported BROWSER: $SELECTED_BROWSER (choose chrome or firefox)"
-                            exit 2
-                            ;;
-                    esac
-
-                    case "$SELECTED_SUITE" in
-                        all|login|cross-site) ;;
-                        *)
-                            echo "Unsupported TEST_SUITE: $SELECTED_SUITE (choose all, login, or cross-site)"
-                            exit 2
-                            ;;
-                    esac
-                '''
+                script {
+                    if (!(params.OS in ['linux', 'windows', 'macos'])) {
+                        error("Unsupported OS agent label: ${params.OS}")
+                    }
+                    if (!(params.BROWSER in ['chrome', 'firefox'])) {
+                        error("Unsupported browser: ${params.BROWSER}")
+                    }
+                    if (!(params.TEST_SUITE in ['all', 'login', 'cross-site'])) {
+                        error("Unsupported test suite: ${params.TEST_SUITE}")
+                    }
+                }
             }
         }
 
-        stage('Prepare Reports Directory') {
+        stage('Run Selenium tests') {
             steps {
-                sh '''
-                    mkdir -p "$REPORT_DIR/target"
-                    mkdir -p "$REPORT_DIR/logs"
-                '''
-            }
-        }
-
-        stage('Build Docker Image') {
-            steps {
-                sh '''
-                    docker build \
-                        -t "$DOCKER_IMAGE:$BUILD_NUMBER" \
-                        -t "$DOCKER_IMAGE:latest" \
-                        .
-                '''
-            }
-        }
-
-        stage('Run Selenium Tests') {
-            steps {
-                sh '''
-                    SUITE_ARGS=""
-                    if [ "$SELECTED_SUITE" = "login" ] || [ "$SELECTED_SUITE" = "cross-site" ]; then
-                        SUITE_ARGS="-Dgroups=$SELECTED_SUITE"
-                    fi
-
-                    docker run --rm \
-                        --name "$DOCKER_CONTAINER" \
-                        --shm-size=2g \
-                        -v "$REPORT_DIR/target:/app/target" \
-                        -v "$REPORT_DIR/logs:/app/logs" \
-                        "$DOCKER_IMAGE:$BUILD_NUMBER" \
-                        mvn -B -ntp test \
-                        "-Dbrowser=$SELECTED_BROWSER" \
-                        "-Dtest.environment=$SELECTED_ENV" \
-                        -Dheadless=true \
-                        $SUITE_ARGS
-                '''
+                script {
+                    def groupArgument = params.TEST_SUITE == 'all' ? '' : "-Dgroups=${params.TEST_SUITE}"
+                    def command = "mvn -B -ntp clean test -Dbrowser=${params.BROWSER} -Dtest.environment=${params.TEST_ENV} -Dheadless=true ${groupArgument}".trim()
+                    if (params.OS == 'windows') {
+                        bat command
+                    } else {
+                        sh command
+                    }
+                }
             }
         }
     }
 
     post {
-
         always {
-    script {
-        if (
-            fileExists(
-                "reports/build-${BUILD_NUMBER}/target/allure-results"
-            )
-        ) {
-            sh '''
-                docker run --rm \
-                    -v "$REPORT_DIR/target:/reports" \
-                    -w /reports \
-                    node:24-bookworm-slim \
-                    npx --yes allure@3.33.0 generate \
-                    allure-results --output allure-report --clean
-
-                test -f "$REPORT_DIR/target/allure-report/index.html"
-            '''
-        }
-    }
-}
-
-        cleanup {
-
             script {
-                try {
-                    junit(
-                        allowEmptyResults: true,
-                        testResults: "reports/build-${BUILD_NUMBER}/target/surefire-reports/TEST-*.xml"
-                    )
-                } finally {
-                    try {
-                        archiveArtifacts(
-                            allowEmptyArchive: true,
-                            artifacts: "reports/build-${BUILD_NUMBER}/**/*"
-                        )
-                    } finally {
-                        sh '''
-                            echo "Cleaning Docker resources..."
-
-                            docker rm -f "$DOCKER_CONTAINER" \
-                                2>/dev/null || true
-
-                            docker image rm "$DOCKER_IMAGE:$BUILD_NUMBER" \
-                                2>/dev/null || true
-                        '''
+                if (fileExists('target/allure-results')) {
+                    def reportCommand = 'npx --yes allure@3.33.0 generate target/allure-results --output target/allure-report --clean'
+                    if (params.OS == 'windows') {
+                        bat reportCommand
+                    } else {
+                        sh reportCommand
                     }
                 }
             }
+
+            junit(
+                allowEmptyResults: true,
+                testResults: 'target/surefire-reports/TEST-*.xml'
+            )
+
+            archiveArtifacts(
+                allowEmptyArchive: true,
+                artifacts: 'target/**/*,logs/**/*'
+            )
+        }
+
+        success {
+            echo 'Selected Selenium tests completed on the native Jenkins agent.'
+        }
+
+        failure {
+            echo 'Selenium tests failed. Check the console output and archived reports.'
         }
     }
 }
