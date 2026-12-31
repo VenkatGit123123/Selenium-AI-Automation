@@ -81,6 +81,14 @@ Select Firefox with `BROWSER`:
 BROWSER=firefox TEST_ENV=qa ./run-tests-docker.sh
 ```
 
+Select a test suite with `TEST_SUITE`:
+
+```sh
+TEST_SUITE=login ./run-tests-docker.sh
+TEST_SUITE=cross-site ./run-tests-docker.sh
+TEST_SUITE=all ./run-tests-docker.sh
+```
+
 The current profiles all use the Sauce Demo practice site. The Docker image supports Chrome and Firefox; the regular `run-tests.sh` runner remains available for the local browser matrix.
 
 The Allure report is written to `docker-output/target/allure-report/index.html`.

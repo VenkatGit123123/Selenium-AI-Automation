@@ -21,7 +21,7 @@ public class LoginTest extends BaseTest {
     @Story("Valid credentials")
     @Severity(SeverityLevel.CRITICAL)
     @Description("A standard user can sign in and view the product inventory.")
-    @Test(description = "Verify valid credentials open the inventory page")
+    @Test(groups = "login", description = "Verify valid credentials open the inventory page")
     public void validLoginShouldShowInventory() {
         Allure.label("browser", ConfigReader.getBrowser());
         Allure.label("testEnvironment", ConfigReader.getEnvironment());
@@ -43,7 +43,7 @@ public class LoginTest extends BaseTest {
     @Story("Invalid credentials")
     @Severity(SeverityLevel.NORMAL)
     @Description("Invalid credentials are rejected with an authentication error.")
-    @Test(description = "Verify invalid credentials show an error")
+    @Test(groups = "login", description = "Verify invalid credentials show an error")
     public void invalidLoginShouldShowError() {
         Allure.label("browser", ConfigReader.getBrowser());
         Allure.label("testEnvironment", ConfigReader.getEnvironment());

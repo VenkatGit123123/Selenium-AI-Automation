@@ -4,6 +4,7 @@ set -eu
 PROJECT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 TEST_ENV=${TEST_ENV:-local}
 BROWSER=${BROWSER:-chrome}
+TEST_SUITE=${TEST_SUITE:-all}
 DOCKER_IMAGE=${DOCKER_IMAGE:-selenium-test-automation:latest}
 OUTPUT_DIR="$PROJECT_DIR/docker-output"
 
@@ -11,6 +12,16 @@ case "$TEST_ENV" in
   local|dev|qa|uat|prod) ;;
   *)
     printf 'Unsupported TEST_ENV: %s (choose local, dev, qa, uat, or prod)\n' "$TEST_ENV" >&2
+    exit 2
+    ;;
+esac
+
+case "$TEST_SUITE" in
+  login) SUITE_ARGS='-Dgroups=login' ;;
+  cross-site) SUITE_ARGS='-Dgroups=cross-site' ;;
+  all) SUITE_ARGS='' ;;
+  *)
+    printf 'Unsupported TEST_SUITE: %s (choose login, cross-site, or all)\n' "$TEST_SUITE" >&2
     exit 2
     ;;
 esac
@@ -37,7 +48,8 @@ docker run --rm --shm-size=2g \
   mvn -B -ntp test \
   "-Dbrowser=$BROWSER" \
   "-Dtest.environment=$TEST_ENV" \
-  -Dheadless=true
+  -Dheadless=true \
+  $SUITE_ARGS
 
 docker run --rm \
   -v "$OUTPUT_DIR/target:/reports" \

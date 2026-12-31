@@ -88,7 +88,8 @@ public class CrossSiteSmokeTest {
     @Epic("Cross-site browser testing")
     @Feature("Practice site availability")
     @Severity(SeverityLevel.NORMAL)
-    @Test(dataProvider = "practicePages", description = "Open a practice page and verify its content renders")
+    @Test(groups = "cross-site", dataProvider = "practicePages",
+            description = "Open a practice page and verify its content renders")
     public void practicePageShouldRender(String site, String pagePath, String url, String expectedHost) {
         String pageName = site + " " + pagePath;
         Allure.label("browser", ConfigReader.getBrowser());

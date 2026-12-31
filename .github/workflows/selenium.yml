@@ -31,6 +31,15 @@ on:
           - qa
           - uat
           - prod
+      suite:
+        description: 'Select the test suite'
+        required: true
+        type: choice
+        default: all
+        options:
+          - login
+          - cross-site
+          - all
   push:
     branches:
       - main
@@ -61,7 +70,7 @@ concurrency:
 
 jobs:
   test:
-    name: ${{ inputs.os || 'ubuntu-latest' }} - ${{ inputs.browser || 'chrome' }} - ${{ inputs.environment || 'qa' }}
+    name: ${{ inputs.os || 'ubuntu-latest' }} - ${{ inputs.browser || 'chrome' }} - ${{ inputs.suite || 'all' }}
     runs-on: ${{ inputs.os || 'ubuntu-latest' }}
     timeout-minutes: 30
 
@@ -72,6 +81,7 @@ jobs:
     env:
       TEST_ENV: ${{ inputs.environment || 'qa' }}
       BROWSER: ${{ inputs.browser || 'chrome' }}
+      TEST_SUITE: ${{ inputs.suite || 'all' }}
       HEADLESS: 'true'
 
     steps:
@@ -99,7 +109,13 @@ jobs:
 
       - name: Run Selenium suite
         id: test
-        run: mvn -B -ntp test "-Dbrowser=$BROWSER" "-Dtest.environment=$TEST_ENV" "-Dheadless=$HEADLESS"
+        run: |
+          case "$TEST_SUITE" in
+            login) SUITE_ARGS=(-Dgroups=login) ;;
+            cross-site) SUITE_ARGS=(-Dgroups=cross-site) ;;
+            all) SUITE_ARGS=() ;;
+          esac
+          mvn -B -ntp test "-Dbrowser=$BROWSER" "-Dtest.environment=$TEST_ENV" "-Dheadless=$HEADLESS" "${SUITE_ARGS[@]}"
 
       - name: Generate Allure HTML report
         if: ${{ always() && steps.test.outcome != 'skipped' }}
@@ -112,7 +128,7 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: selenium-${{ inputs.browser || 'chrome' }}-reports
+          name: selenium-${{ inputs.browser || 'chrome' }}-${{ inputs.suite || 'all' }}-reports
           path: |
             target/surefire-reports/
             target/allure-results/

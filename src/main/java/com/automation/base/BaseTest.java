@@ -15,7 +15,7 @@ public abstract class BaseTest {
     protected WebDriverWait wait;
     protected final Logger log = LogManager.getLogger(getClass());
 
-    @BeforeMethod
+    @BeforeMethod(alwaysRun = true)
     public void setUp() {
         log.info("Starting browser: {}", ConfigReader.getBrowser());
         driver = DriverFactory.createDriver();
