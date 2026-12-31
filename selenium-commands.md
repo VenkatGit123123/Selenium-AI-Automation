@@ -93,6 +93,10 @@ The current profiles all use the Sauce Demo practice site. The Docker image supp
 
 The Allure report is written to `docker-output/target/allure-report/index.html`.
 
+## Jenkins Build Parameters
+
+The Jenkins Pipeline job exposes `BROWSER` (`chrome` or `firefox`), `TEST_ENV`, and `TEST_SUITE` (`all`, `login`, or `cross-site`) under **Build with Parameters**. Jenkins runs the selected browser and suite inside the Docker image.
+
 ## Allure Report
 
 After tests have generated results, generate the HTML report:

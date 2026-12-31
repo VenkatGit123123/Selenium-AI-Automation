@@ -5,7 +5,7 @@ pipeline {
     parameters {
         choice(
             name: 'BROWSER',
-            choices: ['chrome'],
+            choices: ['chrome', 'firefox'],
             description: 'Browser supported by the Docker image'
         )
 
@@ -13,6 +13,12 @@ pipeline {
             name: 'TEST_ENV',
             choices: ['local', 'dev', 'qa', 'uat', 'prod'],
             description: 'Target application environment'
+        )
+
+        choice(
+            name: 'TEST_SUITE',
+            choices: ['all', 'login', 'cross-site'],
+            description: 'TestNG suite to run'
         )
     }
 
@@ -23,6 +29,7 @@ pipeline {
 
         SELECTED_BROWSER = "${params.BROWSER ?: 'chrome'}"
         SELECTED_ENV = "${params.TEST_ENV ?: 'local'}"
+        SELECTED_SUITE = "${params.TEST_SUITE ?: 'all'}"
 
         PATH = "/usr/local/bin:/opt/homebrew/bin:${env.PATH}"
     }
@@ -64,10 +71,21 @@ pipeline {
                             ;;
                     esac
 
-                    if [ "$SELECTED_BROWSER" != "chrome" ]; then
-                        echo "Only Chrome is currently supported in Docker"
-                        exit 2
-                    fi
+                    case "$SELECTED_BROWSER" in
+                        chrome|firefox) ;;
+                        *)
+                            echo "Unsupported BROWSER: $SELECTED_BROWSER (choose chrome or firefox)"
+                            exit 2
+                            ;;
+                    esac
+
+                    case "$SELECTED_SUITE" in
+                        all|login|cross-site) ;;
+                        *)
+                            echo "Unsupported TEST_SUITE: $SELECTED_SUITE (choose all, login, or cross-site)"
+                            exit 2
+                            ;;
+                    esac
                 '''
             }
         }
@@ -95,6 +113,11 @@ pipeline {
         stage('Run Selenium Tests') {
             steps {
                 sh '''
+                    SUITE_ARGS=""
+                    if [ "$SELECTED_SUITE" = "login" ] || [ "$SELECTED_SUITE" = "cross-site" ]; then
+                        SUITE_ARGS="-Dgroups=$SELECTED_SUITE"
+                    fi
+
                     docker run --rm \
                         --name "$DOCKER_CONTAINER" \
                         --shm-size=2g \
@@ -104,7 +127,8 @@ pipeline {
                         mvn -B -ntp test \
                         "-Dbrowser=$SELECTED_BROWSER" \
                         "-Dtest.environment=$SELECTED_ENV" \
-                        -Dheadless=true
+                        -Dheadless=true \
+                        $SUITE_ARGS
                 '''
             }
         }
@@ -163,4 +187,3 @@ pipeline {
         }
     }
 }
-  
