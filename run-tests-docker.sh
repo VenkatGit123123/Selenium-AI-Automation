@@ -3,6 +3,7 @@ set -eu
 
 PROJECT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 TEST_ENV=${TEST_ENV:-local}
+BROWSER=${BROWSER:-chrome}
 DOCKER_IMAGE=${DOCKER_IMAGE:-selenium-test-automation:latest}
 OUTPUT_DIR="$PROJECT_DIR/docker-output"
 
@@ -10,6 +11,14 @@ case "$TEST_ENV" in
   local|dev|qa|uat|prod) ;;
   *)
     printf 'Unsupported TEST_ENV: %s (choose local, dev, qa, uat, or prod)\n' "$TEST_ENV" >&2
+    exit 2
+    ;;
+esac
+
+case "$BROWSER" in
+  chrome|firefox) ;;
+  *)
+    printf 'Unsupported BROWSER: %s (choose chrome or firefox)\n' "$BROWSER" >&2
     exit 2
     ;;
 esac
@@ -26,7 +35,7 @@ docker run --rm --shm-size=2g \
   -v "$OUTPUT_DIR/logs:/app/logs" \
   "$DOCKER_IMAGE" \
   mvn -B -ntp test \
-  -Dbrowser=chrome \
+  "-Dbrowser=$BROWSER" \
   "-Dtest.environment=$TEST_ENV" \
   -Dheadless=true
 

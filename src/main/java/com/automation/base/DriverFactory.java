@@ -21,7 +21,12 @@ public final class DriverFactory {
 
         switch (browser) {
             case "firefox":
-                WebDriverManager.firefoxdriver().setup();
+                String firefoxDriver = System.getenv("GECKODRIVER");
+                if (firefoxDriver != null && !firefoxDriver.isBlank()) {
+                    System.setProperty("webdriver.gecko.driver", firefoxDriver);
+                } else {
+                    WebDriverManager.firefoxdriver().setup();
+                }
                 FirefoxOptions firefoxOptions = new FirefoxOptions();
                 if (headless) firefoxOptions.addArguments("-headless");
                 return new FirefoxDriver(firefoxOptions);

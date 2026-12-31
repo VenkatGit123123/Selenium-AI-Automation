@@ -24,7 +24,7 @@ Choose a profile with `TEST_ENV`; the current profiles all point to the same Sau
 TEST_ENV=qa ./run-tests-docker.sh
 ```
 
-Docker output is written under `docker-output/`; the Allure report is at `docker-output/target/allure-report/index.html`. The Docker runner currently uses Chrome, matching the project's Docker image.
+Docker output is written under `docker-output/`; the Allure report is at `docker-output/target/allure-report/index.html`. Firefox is also available with `BROWSER=firefox`.
 
 The runner executes Chrome, Firefox, and Safari by default, then generates the Allure report. Edge remains available as an opt-in browser. Select a subset with `BROWSERS`:
 
@@ -73,7 +73,7 @@ The Jenkins agent needs Java 25, Maven 3.9 or newer, and the browser selected by
 
 ## GitHub Actions
 
-The Selenium workflow runs on pushes and pull requests that change the workflow, Docker image, Maven project, runner, or test sources. You can also start it manually from the **Actions** tab and select an environment profile. It runs the Chrome suite in Docker and uploads Surefire results, logs, and the Allure HTML report as a seven-day artifact.
+The Selenium workflow runs on pushes and pull requests that change the workflow, Docker image, Maven project, runner, or test sources. You can also start it manually from the **Actions** tab and select Chrome or Firefox plus an environment profile. It runs the selected browser suite in Docker and uploads Surefire results, logs, and the Allure HTML report as a seven-day artifact. Push and pull request runs default to Chrome.
 
 ## Structure
 

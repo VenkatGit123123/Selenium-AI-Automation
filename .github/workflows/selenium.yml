@@ -3,6 +3,14 @@ name: Selenium Tests
 on:
   workflow_dispatch:
     inputs:
+      browser:
+        description: 'Select the browser'
+        required: true
+        type: choice
+        default: chrome
+        options:
+          - chrome
+          - firefox
       environment:
         description: 'Select the test environment profile'
         required: true
@@ -44,7 +52,7 @@ concurrency:
 
 jobs:
   test:
-    name: Chrome - ${{ inputs.environment || 'qa' }}
+    name: ${{ inputs.browser || 'chrome' }} - ${{ inputs.environment || 'qa' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -60,13 +68,14 @@ jobs:
       - name: Run Selenium suite in Docker
         run: ./run-tests-docker.sh
         env:
+          BROWSER: ${{ inputs.browser || 'chrome' }}
           TEST_ENV: ${{ inputs.environment || 'qa' }}
 
       - name: Upload Selenium test reports
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: selenium-reports
+          name: selenium-${{ inputs.browser || 'chrome' }}-reports
           path: |
             docker-output/target/surefire-reports/
             docker-output/target/allure-report/
