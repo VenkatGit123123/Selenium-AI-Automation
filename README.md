@@ -71,6 +71,10 @@ Create a Pipeline job using **Pipeline script from SCM**, select Git, enter this
 
 The Jenkins agent needs Java 25, Maven 3.9 or newer, and the browser selected by the `BROWSER` build parameter installed. On this macOS agent, the `Jenkinsfile` resolves Java 25 with `/usr/libexec/java_home` and expects Maven at `$HOME/.maven/maven-3.9.15`; update the Maven path there if your Jenkins agent installs it elsewhere. The parameter defaults to Chrome; Safari requires a macOS agent with Safari Remote Automation enabled. The cross-site tests visit public practice websites, so the agent needs outbound internet access. Jenkins publishes Surefire JUnit results and archives Allure JSON and generated HTML report artifacts. Builds stop after 30 minutes.
 
+## GitHub Actions
+
+The Selenium workflow runs on pushes and pull requests that change the workflow, Docker image, Maven project, runner, or test sources. You can also start it manually from the **Actions** tab and select an environment profile. It runs the Chrome suite in Docker and uploads Surefire results, logs, and the Allure HTML report as a seven-day artifact.
+
 ## Structure
 
 - `src/main/java/com/automation/base` - WebDriver and test lifecycle

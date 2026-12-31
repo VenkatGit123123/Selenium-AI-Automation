@@ -1,0 +1,75 @@
+name: Selenium Tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Select the test environment profile'
+        required: true
+        type: choice
+        default: qa
+        options:
+          - local
+          - dev
+          - qa
+          - uat
+          - prod
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/selenium.yml'
+      - 'Dockerfile'
+      - '.dockerignore'
+      - 'pom.xml'
+      - 'run-tests-docker.sh'
+      - 'src/**'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/selenium.yml'
+      - 'Dockerfile'
+      - '.dockerignore'
+      - 'pom.xml'
+      - 'run-tests-docker.sh'
+      - 'src/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: selenium-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Chrome - ${{ inputs.environment || 'qa' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v6
+
+      - name: Verify Docker
+        run: |
+          docker --version
+          docker info
+
+      - name: Run Selenium suite in Docker
+        run: ./run-tests-docker.sh
+        env:
+          TEST_ENV: ${{ inputs.environment || 'qa' }}
+
+      - name: Upload Selenium test reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: selenium-reports
+          path: |
+            docker-output/target/surefire-reports/
+            docker-output/target/allure-report/
+            docker-output/logs/
+          if-no-files-found: ignore
+          retention-days: 7
