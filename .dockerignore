@@ -1,0 +1,8 @@
+.git
+.allure
+target
+logs
+docker-reports
+docker-output
+reports
+*.log

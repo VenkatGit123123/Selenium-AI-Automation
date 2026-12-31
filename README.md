@@ -12,6 +12,20 @@ See [SELENIUM_COMMANDS.md](SELENIUM_COMMANDS.md) for copy-paste commands for bro
 ./run-tests.sh
 ```
 
+To run the Chrome suite in Docker and keep the Surefire and Allure reports on your machine:
+
+```bash
+./run-tests-docker.sh
+```
+
+Choose a profile with `TEST_ENV`; the current profiles all point to the same Sauce Demo practice site:
+
+```bash
+TEST_ENV=qa ./run-tests-docker.sh
+```
+
+Docker output is written under `docker-output/`; the Allure report is at `docker-output/target/allure-report/index.html`. The Docker runner currently uses Chrome, matching the project's Docker image.
+
 The runner executes Chrome, Firefox, and Safari by default, then generates the Allure report. Edge remains available as an opt-in browser. Select a subset with `BROWSERS`:
 
 ```bash

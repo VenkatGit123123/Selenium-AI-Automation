@@ -61,6 +61,24 @@ Run only the test compilation:
 mvn test-compile
 ```
 
+## Run the Suite in Docker
+
+The Docker runner builds the Selenium image, runs the full Chrome TestNG suite, and writes test logs and reports to `docker-output/`:
+
+```sh
+./run-tests-docker.sh
+```
+
+Select an environment profile with `TEST_ENV`:
+
+```sh
+TEST_ENV=qa ./run-tests-docker.sh
+```
+
+The current profiles all use the Sauce Demo practice site. Docker runs Chrome only; the regular `run-tests.sh` runner remains available for the local browser matrix.
+
+The Allure report is written to `docker-output/target/allure-report/index.html`.
+
 ## Allure Report
 
 After tests have generated results, generate the HTML report:
