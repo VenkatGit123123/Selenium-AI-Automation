@@ -95,7 +95,7 @@ The Allure report is written to `docker-output/target/allure-report/index.html`.
 
 ## Jenkins Build Parameters
 
-The Jenkins Pipeline job exposes `OS` (`linux`, `windows`, or `macos`), `BROWSER` (`chrome` or `firefox`), `TEST_ENV`, and `TEST_SUITE` (`all`, `login`, or `cross-site`) under **Build with Parameters**. The Jenkins nodes must have matching OS labels and run the tests natively. Each node needs Java 25, Maven 3.9+, Node.js/npm, and the selected browser.
+The Jenkins Pipeline job exposes `BROWSER` (`chrome` or `firefox`), `TEST_ENV`, and `TEST_SUITE` (`all`, `login`, or `cross-site`) under **Build with Parameters**. Jenkins runs the selected browser and suite inside the Docker image.
 
 ## Allure Report
 

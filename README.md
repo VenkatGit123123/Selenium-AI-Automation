@@ -69,7 +69,7 @@ The enhanced Allure report is at `target/site/allure-maven-plugin/index.html`; i
 
 Create a Pipeline job using **Pipeline script from SCM**, select Git, enter this GitHub repository URL, choose branch `main`, and set the script path to `Jenkinsfile`. Add GitHub credentials in Jenkins if the repository is private. For builds on each push, configure the GitHub webhook to point to `https://<your-jenkins-host>/github-webhook/` and enable the GitHub hook trigger on the Jenkins job. The Jenkins `TEST_ENV` parameter defaults to `local`; currently all environment choices point to the same Sauce Demo practice site. Configure real environment-specific profiles before treating Dev/QA/UAT/Prod selections as separate deployments.
 
-The Jenkins job selects a native agent labelled `linux`, `windows`, or `macos`. Each agent needs Java 25, Maven 3.9+, Node.js/npm for Allure, the selected browser, and outbound internet access. In **Build with Parameters**, select `OS`, `BROWSER` (`chrome` or `firefox`), `TEST_ENV`, and `TEST_SUITE` (`all`, `login`, or `cross-site`). The cross-site tests visit public practice websites. Jenkins publishes Surefire JUnit results and archives Allure JSON and generated HTML report artifacts. Builds stop after 30 minutes.
+The Jenkins agent needs Docker and outbound internet access; Java, Maven, Chrome, and Firefox run inside the Docker image. In **Build with Parameters**, select `BROWSER` (`chrome` or `firefox`), `TEST_ENV`, and `TEST_SUITE` (`all`, `login`, or `cross-site`). The cross-site tests visit public practice websites. Jenkins publishes Surefire JUnit results and archives Allure JSON and generated HTML report artifacts. Builds stop after 30 minutes.
 
 ## GitHub Actions
 
