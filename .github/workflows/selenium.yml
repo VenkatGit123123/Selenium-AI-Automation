@@ -56,8 +56,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: selenium-${{ github.ref }}
-  cancel-in-progress: true
+  group: selenium-${{ github.ref }}-${{ inputs.os || 'ubuntu-latest' }}-${{ inputs.browser || 'chrome' }}
+  queue: max
 
 jobs:
   test:
