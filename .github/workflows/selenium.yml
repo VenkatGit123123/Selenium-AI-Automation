@@ -20,6 +20,8 @@ on:
         options:
           - chrome
           - firefox
+          - edge
+          - safari
       environment:
         description: 'Select the test environment profile'
         required: true
@@ -82,7 +84,7 @@ jobs:
       TEST_ENV: ${{ inputs.environment || 'qa' }}
       BROWSER: ${{ inputs.browser || 'chrome' }}
       TEST_SUITE: ${{ inputs.suite || 'all' }}
-      HEADLESS: 'true'
+      HEADLESS: ${{ inputs.browser == 'safari' && 'false' || 'true' }}
 
     steps:
       - name: Checkout source code
@@ -106,6 +108,21 @@ jobs:
           mvn --version
           node --version
           npm --version
+
+      - name: Validate browser and runner compatibility
+        run: |
+          if [[ "$BROWSER" == "edge" && "$RUNNER_OS" != "Windows" ]]; then
+            echo "Edge requires the windows-latest runner. Select Windows in the OS input."
+            exit 2
+          fi
+          if [[ "$BROWSER" == "safari" && "$RUNNER_OS" != "macOS" ]]; then
+            echo "Safari requires the macos-latest runner. Select macOS in the OS input."
+            exit 2
+          fi
+
+      - name: Enable Safari remote automation
+        if: env.BROWSER == 'safari'
+        run: safaridriver --enable
 
       - name: Run Selenium suite
         id: test

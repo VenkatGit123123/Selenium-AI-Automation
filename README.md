@@ -73,7 +73,7 @@ The Jenkins agent needs Docker and outbound internet access. Chrome and Firefox 
 
 ## GitHub Actions
 
-The Selenium workflow runs on pushes and pull requests that change the workflow, Maven project, or test sources. You can also start it manually from the **Actions** tab and select Ubuntu, Windows, or macOS, Chrome or Firefox, an environment profile, and the `login`, `cross-site`, or `all` suite. It runs directly on the selected GitHub-hosted runner and uploads Surefire results, logs, and the Allure HTML report as a seven-day artifact. Push and pull request runs default to Ubuntu, Chrome, and all tests.
+The Selenium workflow runs on pushes and pull requests that change the workflow, Maven project, or test sources. You can also start it manually from the **Actions** tab and select an OS, browser (`chrome`, `firefox`, `edge`, or `safari`), environment profile, and the `login`, `cross-site`, or `all` suite. Edge requires `windows-latest`; Safari requires `macos-latest` and the workflow enables Safari remote automation. Safari runs visibly. The workflow runs directly on the selected GitHub-hosted runner and uploads Surefire results, logs, and the Allure HTML report as a seven-day artifact. Push and pull request runs default to Ubuntu, Chrome, and all tests.
 
 ## Structure
 
