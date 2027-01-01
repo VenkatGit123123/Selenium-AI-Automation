@@ -5,8 +5,8 @@ pipeline {
     parameters {
         choice(
             name: 'BROWSER',
-            choices: ['chrome', 'firefox'],
-            description: 'Browser supported by the Docker image'
+            choices: ['chrome', 'firefox', 'edge', 'safari'],
+            description: 'Chrome/Firefox use Docker; Edge/Safari require a macOS Jenkins agent'
         )
 
         choice(
@@ -30,6 +30,7 @@ pipeline {
         SELECTED_BROWSER = "${params.BROWSER ?: 'chrome'}"
         SELECTED_ENV = "${params.TEST_ENV ?: 'local'}"
         SELECTED_SUITE = "${params.TEST_SUITE ?: 'all'}"
+        HEADLESS = "${params.BROWSER == 'safari' ? 'false' : 'true'}"
 
         PATH = "/usr/local/bin:/opt/homebrew/bin:${env.PATH}"
     }
@@ -72,9 +73,9 @@ pipeline {
                     esac
 
                     case "$SELECTED_BROWSER" in
-                        chrome|firefox) ;;
+                        chrome|firefox|edge|safari) ;;
                         *)
-                            echo "Unsupported BROWSER: $SELECTED_BROWSER (choose chrome or firefox)"
+                            echo "Unsupported BROWSER: $SELECTED_BROWSER (choose chrome, firefox, edge, or safari)"
                             exit 2
                             ;;
                     esac
@@ -86,6 +87,23 @@ pipeline {
                             exit 2
                             ;;
                     esac
+
+                    if [ "$SELECTED_BROWSER" = "safari" ]; then
+                        if [ "$(uname -s)" != "Darwin" ]; then
+                            echo "Safari requires a macOS Jenkins agent."
+                            exit 2
+                        fi
+                        safaridriver --version
+                    elif [ "$SELECTED_BROWSER" = "edge" ]; then
+                        if [ "$(uname -s)" != "Darwin" ]; then
+                            echo "Edge currently requires a macOS Jenkins agent."
+                            exit 2
+                        fi
+                        if [ ! -d "/Applications/Microsoft Edge.app" ]; then
+                            echo "Microsoft Edge was not found in /Applications."
+                            exit 2
+                        fi
+                    fi
                 '''
             }
         }
@@ -100,6 +118,11 @@ pipeline {
         }
 
         stage('Build Docker Image') {
+            when {
+                expression {
+                    params.BROWSER in ['chrome', 'firefox']
+                }
+            }
             steps {
                 sh '''
                     docker build \
@@ -112,24 +135,53 @@ pipeline {
 
         stage('Run Selenium Tests') {
             steps {
-                sh '''
-                    SUITE_ARGS=""
-                    if [ "$SELECTED_SUITE" = "login" ] || [ "$SELECTED_SUITE" = "cross-site" ]; then
-                        SUITE_ARGS="-Dgroups=$SELECTED_SUITE"
-                    fi
+                script {
+                    if (params.BROWSER in ['edge', 'safari']) {
+                        sh '''
+                            set +e
+                            SUITE_ARGS=""
+                            if [ "$SELECTED_SUITE" = "login" ] || [ "$SELECTED_SUITE" = "cross-site" ]; then
+                                SUITE_ARGS="-Dgroups=$SELECTED_SUITE"
+                            fi
 
-                    docker run --rm \
-                        --name "$DOCKER_CONTAINER" \
-                        --shm-size=2g \
-                        -v "$REPORT_DIR/target:/app/target" \
-                        -v "$REPORT_DIR/logs:/app/logs" \
-                        "$DOCKER_IMAGE:$BUILD_NUMBER" \
-                        mvn -B -ntp test \
-                        "-Dbrowser=$SELECTED_BROWSER" \
-                        "-Dtest.environment=$SELECTED_ENV" \
-                        -Dheadless=true \
-                        $SUITE_ARGS
-                '''
+                            mvn -B -ntp clean test \
+                                "-Dbrowser=$SELECTED_BROWSER" \
+                                "-Dtest.environment=$SELECTED_ENV" \
+                                "-Dheadless=$HEADLESS" \
+                                $SUITE_ARGS
+                            TEST_STATUS=$?
+                            set -e
+
+                            mkdir -p "$REPORT_DIR/target" "$REPORT_DIR/logs"
+                            if [ -d target ]; then
+                                cp -R target/. "$REPORT_DIR/target/"
+                            fi
+                            if [ -d logs ]; then
+                                cp -R logs/. "$REPORT_DIR/logs/"
+                            fi
+                            exit "$TEST_STATUS"
+                        '''
+                    } else {
+                        sh '''
+                            SUITE_ARGS=""
+                            if [ "$SELECTED_SUITE" = "login" ] || [ "$SELECTED_SUITE" = "cross-site" ]; then
+                                SUITE_ARGS="-Dgroups=$SELECTED_SUITE"
+                            fi
+
+                            docker run --rm \
+                                --name "$DOCKER_CONTAINER" \
+                                --shm-size=2g \
+                                -v "$REPORT_DIR/target:/app/target" \
+                                -v "$REPORT_DIR/logs:/app/logs" \
+                                "$DOCKER_IMAGE:$BUILD_NUMBER" \
+                                mvn -B -ntp test \
+                                "-Dbrowser=$SELECTED_BROWSER" \
+                                "-Dtest.environment=$SELECTED_ENV" \
+                                -Dheadless=true \
+                                $SUITE_ARGS
+                        '''
+                    fi
+                }
             }
         }
     }
